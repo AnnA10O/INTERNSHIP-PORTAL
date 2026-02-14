@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Help & Support - Smart Internship Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .help-card { background: white; border-radius: 15px; padding: 2rem; box-shadow: 0 5px 15px rgba(0,0,0,0.1); margin-bottom: 2rem; }
+    .faq-item { border-bottom: 1px solid #e9ecef; padding: 1rem 0; }
+    .faq-item:last-child { border-bottom: none; }
+    .faq-question { font-weight: 600; color: #495057; cursor: pointer; margin-bottom: 0.5rem; }
+    .faq-answer { color: #6c757d; display: none; padding-left: 1rem; }
+    .faq-answer.show { display: block; }
+    .contact-method { text-align: center; padding: 1.5rem; border-radius: 10px; background: #f8f9fa; transition: all 0.3s; }
+    .contact-method:hover { background: #e9ecef; transform: translateY(-2px); }
+    .contact-icon { font-size: 2rem; color: #667eea; margin-bottom: 1rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row"><div class="col-md-10 mx-auto"><div class="text-center mb-5"><h1><i class="bi bi-question-circle me-2"></i>Help & Support</h1><p class="lead text-muted">Find answers to common questions or get in touch with our support team</p></div>
+        <div class="help-card"><h3 class="mb-4"><i class="bi bi-lightning me-2"></i>Quick Help</h3><div class="row"><div class="col-md-4 mb-3"><div class="contact-method" onclick="scrollToSection('faq')"><div class="contact-icon"><i class="bi bi-question-square"></i></div><h5>FAQ</h5><p class="text-muted">Find answers to frequently asked questions</p></div></div><div class="col-md-4 mb-3"><div class="contact-method" onclick="scrollToSection('contact')"><div class="contact-icon"><i class="bi bi-envelope"></i></div><h5>Contact Us</h5><p class="text-muted">Get in touch with our support team</p></div></div><div class="col-md-4 mb-3"><div class="contact-method" onclick="openLiveChat()"><div class="contact-icon"><i class="bi bi-chat-dots"></i></div><h5>Live Chat</h5><p class="text-muted">Chat with us in real-time</p></div></div></div></div>
+        <div class="help-card" id="faq"><h3 class="mb-4"><i class="bi bi-question-square me-2"></i>Frequently Asked Questions</h3>
+            <div class="faq-item"><div class="faq-question" onclick="toggleFAQ(this)"><i class="bi bi-chevron-right me-2"></i>How do I apply for an internship?</div><div class="faq-answer">To apply for an internship, browse the available internships on the "Internship Listings" page, find one that matches your interests and skills, and click the "Apply" button. Make sure your profile is complete with your resume and skills before applying.</div></div>
+            <div class="faq-item"><div class="faq-question" onclick="toggleFAQ(this)"><i class="bi bi-chevron-right me-2"></i>How can I update my profile information?</div><div class="faq-answer">You can update your profile by going to the "Profile" page. From there, you can add or remove skills, update your education information, and manage other profile details. Some information like name and email may require contacting support to change.</div></div>
+            <div class="faq-item"><div class="faq-question" onclick="toggleFAQ(this)"><i class="bi bi-chevron-right me-2"></i>How do I know if my application was successful?</div><div class="faq-answer">You will receive notifications about your application status through the platform. Check your "Notifications" page regularly for updates. You can also view your application history on your dashboard.</div></div>
+            <div class="faq-item"><div class="faq-question" onclick="toggleFAQ(this)"><i class="bi bi-chevron-right me-2"></i>Can I apply for multiple internships at once?</div><div class="faq-answer">Yes, you can apply for multiple internships simultaneously. However, make sure you're genuinely interested in each position and that you have the time to commit to them if selected.</div></div>
+            <div class="faq-item"><div class="faq-question" onclick="toggleFAQ(this)"><i class="bi bi-chevron-right me-2"></i>What should I include in my resume?</div><div class="faq-answer">Your resume should include your contact information, education background, relevant skills, work experience (if any), projects you've worked on, and any certifications or achievements. Keep it concise and relevant to the internships you're applying for.</div></div>
+            <div class="faq-item"><div class="faq-question" onclick="toggleFAQ(this)"><i class="bi bi-chevron-right me-2"></i>How do I get notified about new internships?</div><div class="faq-answer">You can enable notifications in your Settings page. We'll notify you about new internships that match your skills and interests. Make sure to keep your skills updated for better matching.</div></div>
+        </div>
+        <div class="help-card" id="contact"><h3 class="mb-4"><i class="bi bi-envelope me-2"></i>Contact Us</h3><div class="row"><div class="col-md-6"><h5>Get in Touch</h5><p class="text-muted">Have a question that's not answered in our FAQ? We're here to help!</p><div class="mb-3"><strong>Email Support:</strong><br><a href="mailto:support@smartinternship.com" class="text-decoration-none">support@smartinternship.com</a></div><div class="mb-3"><strong>Phone Support:</strong><br><a href="tel:+1-555-0123" class="text-decoration-none">+1 (555) 012-3456</a></div><div class="mb-3"><strong>Business Hours:</strong><br>Monday - Friday: 9:00 AM - 6:00 PM EST<br>Saturday: 10:00 AM - 4:00 PM EST</div></div><div class="col-md-6"><h5>Send us a Message</h5><form id="contactForm"><div class="mb-3"><label class="form-label">Subject</label><select class="form-select" required><option value="">Select a topic</option><option value="technical">Technical Issue</option><option value="account">Account Problem</option><option value="application">Application Question</option><option value="general">General Inquiry</option></select></div><div class="mb-3"><label class="form-label">Message</label><textarea class="form-control" rows="4" placeholder="Describe your issue or question..." required></textarea></div><button type="submit" class="btn btn-primary"><i class="bi bi-send me-1"></i>Send Message</button></form></div></div></div>
+        <div class="help-card"><h3 class="mb-4"><i class="bi bi-book me-2"></i>Resources</h3><div class="row"><div class="col-md-4 mb-3"><div class="card h-100"><div class="card-body text-center"><i class="bi bi-file-earmark-text text-primary" style="font-size: 2rem;"></i><h5 class="mt-3">User Guide</h5><p class="text-muted">Complete guide to using the platform</p><button class="btn btn-outline-primary btn-sm">Download PDF</button></div></div></div><div class="col-md-4 mb-3"><div class="card h-100"><div class="card-body text-center"><i class="bi bi-play-circle text-primary" style="font-size: 2rem;"></i><h5 class="mt-3">Video Tutorials</h5><p class="text-muted">Watch step-by-step tutorials</p><button class="btn btn-outline-primary btn-sm">Watch Videos</button></div></div></div><div class="col-md-4 mb-3"><div class="card h-100"><div class="card-body text-center"><i class="bi bi-people text-primary" style="font-size: 2rem;"></i><h5 class="mt-3">Community Forum</h5><p class="text-muted">Connect with other users</p><button class="btn btn-outline-primary btn-sm">Join Forum</button></div></div></div></div></div>
+    </div></div>
+</div>
+
+<script>
+function toggleFAQ(element){const answer=element.nextElementSibling;const icon=element.querySelector('i');if(answer.classList.contains('show')){answer.classList.remove('show');icon.className='bi bi-chevron-right me-2';}else{document.querySelectorAll('.faq-answer.show').forEach(item=>{item.classList.remove('show');});document.querySelectorAll('.faq-question i').forEach(item=>{item.className='bi bi-chevron-right me-2';});answer.classList.add('show');icon.className='bi bi-chevron-down me-2';}}
+function scrollToSection(sectionId){document.getElementById(sectionId).scrollIntoView({ behavior: 'smooth' });}
+function openLiveChat(){alert('Live chat feature coming soon! For now, please use email or phone support.');}
+document.getElementById('contactForm').addEventListener('submit',function(e){e.preventDefault();alert('Thank you for your message! We\'ll get back to you within 24 hours.');this.reset();});
+</script>
+{% endblock %}
+

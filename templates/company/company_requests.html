@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Internship Requests - {{ company.name }}{% endblock %}
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mt-3 mb-4">
+        <h3 class="mb-0">Internship Requests — {{ company.name }}</h3>
+        <a href="/company/dashboard" class="btn btn-outline-primary"><i class="bi bi-arrow-left"></i> Back to Dashboard</a>
+    </div>
+    <div class="card"><div class="card-body p-0"><div class="table-responsive"><table class="table table-hover mb-0"><thead class="table-light"><tr><th>Title</th><th>Openings</th><th>Requests</th><th>Date Posted</th></tr></thead><tbody>{% for r in rows %}<tr><td>{{ r.title }}</td><td>{{ r.openings }}</td><td><span class="badge bg-info">{{ r.requests }}</span></td><td>{{ r.created_at.strftime('%Y-%m-%d') if r.created_at else '' }}</td></tr>{% else %}<tr><td colspan="4" class="text-center text-muted">No internships yet.</td></tr>{% endfor %}</tbody></table></div></div></div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Manage User Roles - Smart Internship Portal{% endblock %}
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4 mt-2">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Manage User Roles</h1>
+                <p class="text-muted mb-0">Grant or revoke Admin/Superadmin permissions.</p>
+            </div>
+            <div>
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-2"></i>Back to Admin Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0 fw-bold">Create New Admin/Superadmin</h5>
+        </div>
+        <div class="card-body">
+            <form method="post" class="row g-3">
+                <input type="hidden" name="change" value="create_user">
+                <div class="col-md-4">
+                    <label class="form-label">Name</label>
+                    <input name="name" class="form-control" placeholder="Full name" required>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="email" class="form-control" placeholder="email@company.com" required>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Password</label>
+                    <input type="password" name="password" class="form-control" placeholder="Set password" required>
+                </div>
+                <div class="col-md-1">
+                    <label class="form-label">Role</label>
+                    <select name="role" class="form-select">
+                        <option value="admin">Admin</option>
+                        <option value="superadmin">Superadmin</option>
+                    </select>
+                </div>
+                <div class="col-12 d-flex justify-content-end">
+                    <button class="btn btn-primary"><i class="bi bi-person-plus me-1"></i>Create</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">Name</th>
+                            <th scope="col">Email</th>
+                            <th scope="col" class="text-center">Admin</th>
+                            <th scope="col" class="text-center">Superadmin</th>
+                            <th scope="col" class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in users %}
+                        <tr>
+                            <td class="fw-semibold">{{ u.name }}</td>
+                            <td class="text-muted">{{ u.email }}</td>
+                            <td class="text-center">{% if u.is_admin %}<span class="badge bg-primary">Yes</span>{% else %}<span class="badge bg-secondary">No</span>{% endif %}</td>
+                            <td class="text-center">{% if u.is_superadmin %}<span class="badge bg-success">Yes</span>{% else %}<span class="badge bg-secondary">No</span>{% endif %}</td>
+                            <td>
+                                <form method="POST" class="d-flex gap-2 justify-content-end">
+                                    <input type="hidden" name="user_id" value="{{ u.id }}">
+                                    <button class="btn btn-sm btn-outline-warning" name="change" value="toggle_admin"><i class="bi bi-shield-lock me-1"></i>Toggle Admin</button>
+                                    <button class="btn btn-sm btn-outline-success" name="change" value="toggle_superadmin"><i class="bi bi-person-gear me-1"></i>Toggle Superadmin</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">No users available.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-4">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-bold">Danger Zone</h5>
+        </div>
+        <div class="card-body">
+            <p class="text-muted mb-3">Clear internships and applications, then seed the default Demo Corp with 4 internships for testing.</p>
+            <form method="post" action="/admin/reset_data" onsubmit="return confirm('This will delete all internships and applications. Continue?')">
+                <button class="btn btn-outline-danger"><i class="bi bi-exclamation-triangle me-1"></i>Reset SQL and CSV, Seed Demo Data</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

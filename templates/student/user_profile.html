@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}Profile - Smart Internship Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 2rem 0; margin-bottom: 2rem; }
+    .profile-avatar { width: 120px; height: 120px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 3rem; font-weight: bold; margin: 0 auto 1rem; border: 4px solid rgba(255,255,255,0.3); }
+    .skill-badge { position: relative; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; padding-right: 30px !important; background-color: #0d6efd !important; color: white !important; }
+    .skill-badge .remove-skill { position: absolute; top: -5px; right: -5px; background: #dc3545; color: white; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 12px; cursor: pointer; opacity: 0; transition: opacity 0.3s; }
+    .skill-badge:hover .remove-skill { opacity: 1; }
+    .skill-text { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: white !important; font-weight: 500; text-shadow: 0 1px 2px rgba(0,0,0,0.3); z-index: 1; position: relative; }
+    .add-skill-form { display: none; }
+    .stats-card { background: white; border-radius: 15px; padding: 1.5rem; box-shadow: 0 5px 15px rgba(0,0,0,0.1); text-align: center; transition: transform 0.3s; }
+    .stats-card:hover { transform: translateY(-5px); }
+    .stats-number { font-size: 2.5rem; font-weight: bold; color: #667eea; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Profile Header -->
+    <div class="profile-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-3 text-center">
+                    <div class="profile-avatar">{{ student.name[0].upper() }}</div>
+                </div>
+                <div class="col-md-9">
+                    <h1 class="mb-2">{{ student.name }}</h1>
+                    <p class="mb-1"><i class="bi bi-envelope me-2"></i>{{ student.email }}</p>
+                    <p class="mb-0"><i class="bi bi-mortarboard me-2"></i>{{ student.education or 'Not specified' }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <!-- Profile Stats -->
+            <div class="col-md-4 mb-4">
+                <div class="stats-card">
+                    <div class="stats-number">{{ applications_count }}</div>
+                    <div class="text-muted">Applications</div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="stats-card">
+                    <div class="stats-number">{{ selected_count }}</div>
+                    <div class="text-muted">Selected</div>
+                </div>
+            </div>
+            <div class="col-md-4 mb-4">
+                <div class="stats-card">
+                    <div class="stats-number">{{ student.skills|length }}</div>
+                    <div class="text-muted">Skills</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Skills Section -->
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0"><i class="bi bi-tools me-2"></i>Skills</h5>
+                        <button class="btn btn-primary btn-sm" onclick="toggleAddSkillForm()">
+                            <i class="bi bi-plus me-1"></i>Add Skill
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <!-- Add Skill Form -->
+                        <div class="add-skill-form mb-3">
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="newSkillInput" placeholder="Enter skill name">
+                                <button class="btn btn-success" onclick="addSkill()">
+                                    <i class="bi bi-check"></i>
+                                </button>
+                                <button class="btn btn-secondary" onclick="toggleAddSkillForm()">
+                                    <i class="bi bi-x"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <!-- Skills Display -->
+                        <div class="skills-container">
+                            {% for skill in student.skills %}
+                            <span class="badge bg-primary fs-6 me-2 mb-2 p-2 skill-badge" style="background-color: #0d6efd !important; color: white !important;">
+                                <span class="skill-text" style="color: white !important; font-weight: 500;">{{ skill }}</span>
+                                <span class="remove-skill" onclick="removeSkill('{{ skill }}')">
+                                    <i class="bi bi-x"></i>
+                                </span>
+                            </span>
+                            {% endfor %}
+                            {% if student.skills|length == 0 %}
+                            <div class="text-muted text-center py-3"><i class="bi bi-info-circle me-2"></i>No skills added yet. Click "Add Skill" to get started!</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Profile Info -->
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header"><h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Profile Information</h5></div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Member Since</label>
+                            <p class="text-muted">{{ student.registered_at[:10] if student.registered_at else 'N/A' }}</p>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Resume</label>
+                            <p class="text-muted">
+                                {% if student.resume %}
+                                    <a href="{{ student.resume }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                        <i class="bi bi-file-earmark-pdf me-1"></i>View Resume
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted">No resume uploaded</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Notifications</label>
+                            <p class="text-muted"><span class="badge bg-{{ 'danger' if student.notifications_unread > 0 else 'success' }}">{{ student.notifications_unread }} unread</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleAddSkillForm() {
+    const form = document.querySelector('.add-skill-form');
+    const input = document.getElementById('newSkillInput');
+    if (form.style.display === 'none' || form.style.display === '') { form.style.display = 'block'; input.focus(); } else { form.style.display = 'none'; input.value = ''; }
+}
+function addSkill() {
+    const skillInput = document.getElementById('newSkillInput');
+    const skill = skillInput.value.trim();
+    if (!skill) { alert('Please enter a skill name'); return; }
+    fetch('/profile/skill/add', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ skill: skill }) })
+    .then(response => response.json()).then(data => { if (data.status === 'success') { location.reload(); } else { alert('Error: ' + data.message); } })
+    .catch(error => { console.error('Error:', error); alert('An error occurred while adding the skill'); });
+}
+function removeSkill(skill) {
+    if (!confirm(`Are you sure you want to remove "${skill}" from your skills?`)) { return; }
+    fetch('/profile/skill/remove', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ skill: skill }) })
+    .then(response => response.json()).then(data => { if (data.status === 'success') { location.reload(); } else { alert('Error: ' + data.message); } })
+    .catch(error => { console.error('Error:', error); alert('An error occurred while removing the skill'); });
+}
+document.getElementById('newSkillInput').addEventListener('keypress', function(e) { if (e.key === 'Enter') { addSkill(); } });
+</script>
+{% endblock %}
+

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - Smart Internship Portal{% endblock %}
+
+{% block extra_css %}
+<style>
+    .settings-card { background: white; border-radius: 15px; padding: 2rem; box-shadow: 0 5px 15px rgba(0,0,0,0.1); margin-bottom: 2rem; }
+    .settings-section { border-bottom: 1px solid #e9ecef; padding-bottom: 1.5rem; margin-bottom: 1.5rem; }
+    .settings-section:last-child { border-bottom: none; margin-bottom: 0; }
+    .form-switch .form-check-input { width: 3rem; height: 1.5rem; }
+    .danger-zone { background: #fff5f5; border: 1px solid #fed7d7; border-radius: 10px; padding: 1.5rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="bi bi-gear me-2"></i>Settings</h2>
+                <button class="btn btn-primary" onclick="saveSettings()"><i class="bi bi-check me-1"></i>Save Changes</i></button>
+            </div>
+            <div class="settings-card">
+                <h4 class="mb-3"><i class="bi bi-person me-2"></i>Account Settings</h4>
+                <div class="settings-section">
+                    <h6>Profile Information</h6>
+                    <div class="row">
+                        <div class="col-md-6"><label class="form-label">Name</label><input type="text" class="form-control" value="{{ student.name }}" readonly></div>
+                        <div class="col-md-6"><label class="form-label">Email</label><input type="email" class="form-control" value="{{ student.email }}" readonly></div>
+                    </div>
+                    <small class="text-muted">Contact support to change your name or email</small>
+                </div>
+                <div class="settings-section">
+                    <h6>Password</h6>
+                    <button class="btn btn-outline-primary" onclick="changePassword()"><i class="bi bi-key me-1"></i>Change Password</button>
+                </div>
+            </div>
+            <div class="settings-card">
+                <h4 class="mb-3"><i class="bi bi-bell me-2"></i>Notification Settings</h4>
+                <div class="settings-section">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div><h6 class="mb-1">Email Notifications</h6><small class="text-muted">Receive notifications via email</small></div>
+                        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="emailNotifications" checked></div>
+                    </div>
+                </div>
+                <div class="settings-section">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div><h6 class="mb-1">Application Updates</h6><small class="text-muted">Get notified when your application status changes</small></div>
+                        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="applicationUpdates" checked></div>
+                    </div>
+                </div>
+                <div class="settings-section">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div><h6 class="mb-1">New Internships</h6><small class="text-muted">Get notified about new internships matching your skills</small></div>
+                        <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="newInternships" checked></div>
+                    </div>
+                </div>
+            </div>
+            <div class="settings-card">
+                <h4 class="mb-3"><i class="bi bi-shield me-2"></i>Privacy Settings</h4>
+                <div class="settings-section">
+                    <div class="d-flex justify-content-between align-items-center"><div><h6 class="mb-1">Profile Visibility</h6><small class="text-muted">Make your profile visible to employers</small></div><div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="profileVisibility" checked></div></div>
+                </div>
+                <div class="settings-section">
+                    <div class="d-flex justify-content-between align-items-center"><div><h6 class="mb-1">Show Skills</h6><small class="text-muted">Display your skills on your profile</small></div><div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="showSkills" checked></div></div>
+                </div>
+            </div>
+            <div class="settings-card danger-zone">
+                <h4 class="mb-3 text-danger"><i class="bi bi-exclamation-triangle me-2"></i>Danger Zone</h4>
+                <div class="settings-section">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div><h6 class="mb-1 text-danger">Delete Account</h6><small class="text-muted">Permanently delete your account and all data</small></div>
+                        <button class="btn btn-outline-danger" onclick="deleteAccount()"><i class="bi bi-trash me-1"></i>Delete Account</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function saveSettings() { const settings = { email_notifications: document.getElementById('emailNotifications').checked, application_updates: document.getElementById('applicationUpdates').checked, new_internships: document.getElementById('newInternships').checked, profile_visibility: document.getElementById('profileVisibility').checked, show_skills: document.getElementById('showSkills').checked }; fetch('/settings/update', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(settings) }).then(r=>r.json()).then(d=>{ if(d.status==='success'){ showAlert('Settings saved successfully!', 'success'); } else { showAlert('Error: ' + d.message, 'danger'); } }).catch(()=>showAlert('An error occurred while saving settings', 'danger')); }
+function changePassword() { const newPassword = prompt('Enter new password:'); if (newPassword && newPassword.length >= 6) { showAlert('Password change functionality coming soon!', 'info'); } else if (newPassword) { showAlert('Password must be at least 6 characters long', 'warning'); } }
+function deleteAccount() { if (confirm('Are you sure you want to delete your account? This action cannot be undone!')) { if (confirm('This will permanently delete all your data. Type "DELETE" to confirm.')) { const confirmation = prompt('Type "DELETE" to confirm account deletion:'); if (confirmation === 'DELETE') { showAlert('Account deletion functionality coming soon!', 'info'); } else { showAlert('Account deletion cancelled', 'info'); } } } }
+function showAlert(message, type) { const alertDiv = document.createElement('div'); alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`; alertDiv.style.top = '20px'; alertDiv.style.right = '20px'; alertDiv.style.zIndex = '9999'; alertDiv.innerHTML = `${message}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`; document.body.appendChild(alertDiv); setTimeout(()=>{ if (alertDiv.parentNode) { alertDiv.parentNode.removeChild(alertDiv); } }, 5000); }
+</script>
+{% endblock %}
+

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Admin - Smart Internship Portal</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        body { background: linear-gradient(135deg, #198754 0%, #146c43 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+        .box-container { max-width:500px; width:100%; background:white; border-radius:20px; box-shadow:0 20px 60px rgba(0,0,0,0.3); overflow:hidden; }
+        .header-brand { background: linear-gradient(135deg, #198754 0%, #146c43 100%); color:white; padding:2rem; text-align:center; border-radius:20px 20px 0 0; }
+        .login-title { font-size:2rem; font-weight:700; margin-bottom:1rem; }
+        .form-body { padding:2rem; }
+        .form-control { border: 2px solid #e9ecef; border-radius:10px; padding:0.75rem 1rem; transition:all .3s; }
+        .form-control:focus { border-color: #198754; box-shadow: 0 0 0 0.25rem rgba(25,135,84,0.15); }
+        .btn-main { background: linear-gradient(135deg, #198754 0%, #146c43 100%); border:none; color:white; font-weight:600; font-size:1rem; border-radius:10px; padding:0.875rem; margin-top:1rem; }
+        .btn-main:hover { transform:translateY(-2px); box-shadow:0 8px 20px rgba(25,135,84,0.3);} 
+        .nav-tabs .nav-link.active { background: linear-gradient(135deg, #198754, #146c43); color: white !important; }
+        .nav-tabs .nav-link { border: none;}
+        .btn-back { background:rgba(255,255,255,0.9); border:none; color:#146c43; margin-bottom:1rem; }
+        .btn-back:hover { background:#e9ecef; }
+    </style>
+</head>
+<body>
+    <div style="position:fixed;top:20px;left:20px;z-index:10;"><a href="/" class="btn btn-back btn-sm"><i class="bi bi-arrow-left"></i> Back to Home</a></div>
+    <div class="box-container">
+        <div class="header-brand"><i class="bi bi-building fs-1 mb-2 d-block"></i><div class="login-title">Company Portal</div><div>Register or login as a company admin to manage internships.</div></div>
+        <div class="form-body">
+            {% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+            <ul class="nav nav-tabs mb-3" role="tablist">
+              <li class="nav-item"><a class="nav-link {% if active_tab=='login' %}active{% endif %}" href="#loginTab" data-bs-toggle="tab" id="loginTabBtn" role="tab">Login</a></li>
+              <li class="nav-item"><a class="nav-link {% if active_tab=='register' %}active{% endif %}" href="#registerTab" data-bs-toggle="tab" id="registerTabBtn" role="tab">Register</a></li>
+            </ul>
+            <div class="tab-content">
+              <div class="tab-pane fade {% if active_tab=='login' %}show active{% endif %}" id="loginTab" role="tabpanel">
+                <form method="post" class="needs-validation" novalidate>
+                  <input type="hidden" name="form_type" value="login">
+                  <div class="mb-3"><label for="email" class="form-label">Company Admin Email</label><input type="email" name="email" id="email" class="form-control" required autocomplete="username"><div class="invalid-feedback">Enter a valid email.</div></div>
+                  <div class="mb-3"><label for="password" class="form-label">Password</label><input type="password" name="password" id="password" class="form-control" required autocomplete="current-password"><div class="invalid-feedback">Enter your password.</div></div>
+                  <button type="submit" class="btn btn-main w-100"><i class="bi bi-box-arrow-in-right me-2"></i>Login</button>
+                </form>
+              </div>
+              <div class="tab-pane fade {% if active_tab=='register' %}show active{% endif %}" id="registerTab" role="tabpanel">
+                <form method="post" class="needs-validation" novalidate>
+                  <input type="hidden" name="form_type" value="register">
+                  <div class="mb-3"><label for="company_name" class="form-label">Company Name</label><input type="text" name="company_name" id="company_name" class="form-control" required><div class="invalid-feedback">Enter company name.</div></div>
+                  <div class="mb-3"><label for="admin_name" class="form-label">Admin Name</label><input type="text" name="admin_name" id="admin_name" class="form-control" required><div class="invalid-feedback">Enter admin name.</div></div>
+                  <div class="mb-3"><label for="email_r" class="form-label">Admin Email</label><input type="email" name="email" id="email_r" class="form-control" required><div class="invalid-feedback">Enter admin email.</div></div>
+                  <div class="mb-3"><label for="password_r" class="form-label">Password</label><input type="password" name="password" id="password_r" class="form-control" required><div class="invalid-feedback">Enter password.</div></div>
+                  <div class="mb-3"><label for="password2" class="form-label">Confirm Password</label><input type="password" name="password2" id="password2" class="form-control" required><div class="invalid-feedback">Re-enter to confirm password.</div></div>
+                  <button type="submit" class="btn btn-main w-100"><i class="bi bi-person-plus me-2"></i>Register</button>
+                </form>
+              </div>
+            </div>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        var tabTriggerLogin=document.getElementById('loginTabBtn');var tabTriggerRegister=document.getElementById('registerTabBtn');if(tabTriggerLogin&&tabTriggerRegister){tabTriggerLogin.addEventListener('click',function(){setTimeout(()=>{document.getElementById('loginTab').classList.add('show','active');document.getElementById('registerTab').classList.remove('show','active');},10)});tabTriggerRegister.addEventListener('click',function(){setTimeout(()=>{document.getElementById('registerTab').classList.add('show','active');document.getElementById('loginTab').classList.remove('show','active');},10)});} (function(){'use strict';const forms=document.querySelectorAll('.needs-validation');Array.from(forms).forEach(function(form){form.addEventListener('submit',function(event){if(!form.checkValidity()){event.preventDefault();event.stopPropagation();}form.classList.add('was-validated');},false);});})();
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}{{ internship.title }} - Applications | {{ company.name }}{% endblock %}
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mt-3 mb-4">
+        <div>
+            <h3 class="mb-0">{{ internship.title }}</h3>
+            <p class="text-muted mb-0">{{ company.name }} • Openings: {{ internship.openings }} • Selected: {{ selected_count }}</p>
+        </div>
+        <a href="{{ url_for('company_internships_page') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left"></i> Back to Internships</a>
+    </div>
+    <div class="card"><div class="card-body p-0"><div class="table-responsive"><table class="table table-hover align-middle mb-0"><thead class="table-light"><tr><th>Student</th><th>Email</th><th>Applied</th><th>Status</th><th class="text-end">Actions</th></tr></thead><tbody>{% for a in applications %}<tr><td class="fw-semibold">{{ a.student_name }}</td><td class="text-muted">{{ a.email }}</td><td>{{ a.applied_at.strftime('%Y-%m-%d') if a.applied_at else '' }}</td><td>{% if a.status == 'selected' %}<span class="badge bg-success">Accepted</span>{% elif a.status == 'rejected' %}<span class="badge bg-danger">Rejected</span>{% else %}<span class="badge bg-secondary">Pending</span>{% endif %}</td><td class="text-end"><form method="post" class="d-inline"><input type="hidden" name="app_id" value="{{ a.id }}"><button name="action" value="accept" class="btn btn-sm btn-outline-success" {% if a.status != 'pending' %}disabled{% endif %}><i class="bi bi-check2 me-1"></i>Accept</button></form><form method="post" class="d-inline ms-1"><input type="hidden" name="app_id" value="{{ a.id }}"><button name="action" value="reject" class="btn btn-sm btn-outline-danger" {% if a.status != 'pending' %}disabled{% endif %}><i class="bi bi-x me-1"></i>Reject</button></form></td></tr>{% else %}<tr><td colspan="5" class="text-center text-muted py-4">No applications received yet.</td></tr>{% endfor %}</tbody></table></div></div></div>
+</div>
+{% endblock %}
+

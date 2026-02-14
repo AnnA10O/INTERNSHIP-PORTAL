@@ -1,0 +1,20 @@
+/	No	All	Landing page	
+/admin/login	No	Admin/Superadmin	Default: /admin/dashboard	Accepts optional next=company to go to /company/register (which forwards to /company/dashboard after login)
+/admin/dashboard	Yes	Admin/Superadmin	Dashboard	Students denied
+/admin/applications	Yes	Superadmin only	Applications management	Students/admin denied
+/admin/manage_users	Yes	Superadmin only	Manage users	Styled page under admin navbar
+/student/login	No	Students	/student/dashboard	Admins blocked from student portal
+/student/dashboard	Yes	Students	Dashboard	Requires current_student_id
+/profile	Yes	Students	Profile	Students only
+/notifications	Yes	Students	Notifications	Students only
+/company/register	No (login/register)	Superadmin/Company	/company/dashboard after successful auth	Login/Register only. No posting/listing here
+/company/dashboard	Yes	Superadmin/Company	Company dashboard	Company-only; uses admin navbar
+/company/internships	Yes	Superadmin/Company	Internship management	Create internships; list company’s internships
+/company/internships/create	Yes (POST)	Superadmin/Company	Redirects to /company/internships	Creates internship in SQL and appends to CSV
+/company/internships/<id>	Yes	Superadmin/Company	Internship detail/requests	View/Accept/Reject; auto-reject remaining when openings filled
+/internships	No	Students/Guests	Listings	Admins/Superadmins redirected to /company/dashboard
+/admin/export/company_internships.csv	Yes	Admin/Superadmin	CSV download	Enriched internship metrics
+/admin/export/students.csv	Yes	Admin/Superadmin	CSV download	Student-level metrics
+/admin/cleanup_students	Yes (POST)	Superadmin only	Redirect to /admin/dashboard	Prunes non-default students (keeps Nayan, Sam, test2)
+/browse	No	Guests/Students	Browse	View-only catalog
+/apply	Yes (student)	Student	Apply (legacy)	Main endpoint: /apply_ajax (POST, student only)

@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+
+{% block title %}Notifications - Smart Internship Portal{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Page Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <div class="mb-3 mb-md-0">
+                    <h1 class="h3 mb-2 fw-bold">Notifications</h1>
+                    <p class="text-muted mb-0">Stay updated with all your application activities</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <button class="btn btn-outline-primary btn-sm" onclick="markAllRead()">
+                        <i class="bi bi-check-all me-2"></i>Mark All Read
+                    </button>
+                    <a href="{{ url_for('settings') }}" class="btn btn-outline-secondary btn-sm">
+                        <i class="bi bi-gear me-2"></i>Settings
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <ul class="nav nav-pills">
+                <li class="nav-item">
+                    <a class="nav-link active" href="#all" data-bs-toggle="pill">All <span id="badge-all" class="badge bg-primary rounded-pill ms-2">0</span></a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#unread" data-bs-toggle="pill">Unread <span id="badge-unread" class="badge bg-danger rounded-pill ms-2">0</span></a>
+                </li>
+                <li class="nav-item"><a class="nav-link" href="#applications" data-bs-toggle="pill">Applications</a></li>
+                <li class="nav-item"><a class="nav-link" href="#system" data-bs-toggle="pill">System</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Notifications List -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="tab-content">
+                <div class="tab-pane fade show active" id="all">
+                    <div id="notif-list" class="d-flex flex-column gap-2"></div>
+                </div>
+            </div>
+            <div class="text-center mt-4">
+                <button class="btn btn-outline-primary"><i class="bi bi-arrow-clockwise me-2"></i>Load More Notifications</i></button>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="card sticky-top" style="top: 80px;">
+                <div class="card-header bg-white"><h6 class="mb-0 fw-bold">Notification Preferences</h6></div>
+                <div class="card-body">
+                    <div class="preference-item mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <label class="form-label mb-0">Email Notifications</label>
+                            <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="emailNotif" checked></div>
+                        </div>
+                        <small class="text-muted">Receive notifications via email</small>
+                    </div>
+                    <!-- Other preference items preserved -->
+                    <button class="btn btn-primary w-100 mt-3"><i class="bi bi-save me-2"></i>Save Preferences</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .notification-card { border: none; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); transition: all 0.3s ease; }
+    .notification-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+    .notification-card.unread { border-left: 4px solid var(--primary-color); background-color: #f8f9ff; }
+    .notification-icon-wrapper { width: 50px; height: 50px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white; flex-shrink: 0; margin-right: 1rem; font-size: 1.25rem; }
+    .notification-title { font-weight: 600; color: #212529; }
+    .notification-message { color: #6c757d; font-size: 0.95rem; line-height: 1.6; }
+    .notification-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .nav-pills .nav-link { color: #6c757d; border-radius: 8px; padding: 0.5rem 1rem; }
+    .nav-pills .nav-link.active { background-color: var(--primary-color); }
+    .preference-item { padding-bottom: 1rem; border-bottom: 1px solid #e9ecef; }
+    .preference-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .form-switch .form-check-input { cursor: pointer; }
+</style>
+
+{% block extra_js %}
+<script>
+async function markAllRead() {
+  try {
+    const r = await fetch('/api/notifications/mark_all', { method: 'POST', headers: { 'Content-Type': 'application/json' } });
+    const d = await r.json();
+    if (d.ok) { loadNotifications(); } else { alert('Error while marking all read'); }
+  } catch (_) { alert('An error occurred while marking notifications as read'); }
+}
+async function toggleRead(notificationId) {
+  try {
+    const r = await fetch('/api/notifications/toggle_read', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: notificationId }) });
+    const d = await r.json();
+    if (d.ok) { loadNotifications(); }
+  } catch (e) { console.error(e); }
+}
+function renderNotifications(items) {
+  const list = document.getElementById('notif-list');
+  list.innerHTML = '';
+  items.forEach(n => {
+    const card = document.createElement('div');
+    card.className = `card notification-card ${n.is_read ? '' : 'unread'}`;
+    card.setAttribute('data-notification-id', n.id);
+    card.innerHTML = `
+      <div class="card-body d-flex align-items-start">
+        <div class="notification-icon-wrapper bg-primary me-3"><i class="bi bi-bell"></i></div>
+        <div class="flex-grow-1">
+          <div class="d-flex justify-content-between align-items-center">
+            <div class="notification-title">${n.is_read ? 'Notification' : 'New Notification'}</div>
+            <div class="notification-actions">
+              <button class="btn btn-sm ${n.is_read ? 'btn-outline-secondary' : 'btn-outline-primary'}">${n.is_read ? 'Mark Unread' : 'Mark Read'}</button>
+            </div>
+          </div>
+          <div class="notification-message mt-1">${n.message}</div>
+        </div>
+      </div>`;
+    const btn = card.querySelector('.btn');
+    btn.addEventListener('click', (ev) => { ev.stopPropagation(); toggleRead(n.id); });
+    list.appendChild(card);
+  });
+  // update badges
+  const allCount = items.length;
+  const unreadCount = items.filter(x => !x.is_read).length;
+  const bAll = document.getElementById('badge-all');
+  const bUnread = document.getElementById('badge-unread');
+  if (bAll) bAll.textContent = allCount;
+  if (bUnread) bUnread.textContent = unreadCount;
+}
+async function loadNotifications() {
+  try {
+    const r = await fetch('/api/notifications/list');
+    const d = await r.json();
+    renderNotifications(d.notifications || []);
+  } catch (e) { console.error(e); }
+}
+document.addEventListener('DOMContentLoaded', function(){ loadNotifications(); });
+</script>
+{% endblock %}
+{% endblock %}
+

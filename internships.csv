@@ -1,0 +1,7 @@
+id,company,title,skills,location,duration,openings,created_at
+5,Anna Corp,QA Automation Intern,"[""Python"", ""Selenium"", ""CI/CD""]",Remote,3 months,1,2025-10-30T18:02:10.937898
+6,Ameya Corp,Support Engineer Intern,"[""Linux"", ""Networking"", ""Scripting""]",Onsite,2 months,1,2025-10-30T18:02:10.970342
+7,Demo Corp,Backend Apprentice (Demo),"[""Python"", ""Flask""]",Remote,3 months,1,2025-05-27T18:44:29.992770
+8,Anna Corp,Frontend Trainee (Anna),"[""JavaScript"", ""React""]",Onsite,6 months,4,2025-08-12T18:44:30.012366
+9,Ameya Corp,Data Ops Intern (Amey),"[""SQL"", ""Pandas""]",Hybrid,2 months,3,2025-03-31T18:44:30.026140
+10,Patel And Comapany,Smart Contracts Intern,"[""AWS"", ""Blockchain"", ""Java"", ""JavaScript"", ""Node.js"", ""React""]",Onsite,3 months,15,2025-11-05T11:46:19.836321

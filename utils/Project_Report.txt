@@ -1,0 +1,190 @@
+Smart Internship Portal - Project Documentation & Comprehensive Report
+===========================================================
+
+## Project Overview
+This portal helps students browse, search, and apply for internships, while allowing companies/superadmins to create internships, admins to manage them, and automated application handling with SQLite as the database backend.
+
+---
+
+### 1. File & Directory Structure and Their Roles
+
+- **app.py**  
+  The main backend application, built in Flask. Handles:
+  - Routing and view control for students, admins, and superadmins.
+  - Auth, registration, login, and logout logic for all account types.
+  - Internship CRUD, filtering, deduplication, and applications.
+  - All session and role management.
+  - Direct SQLite DB access via SQLAlchemy for persistent data.
+  - API endpoints for notifications, student dashboard, admin/superadmin dashboards, etc.
+
+- **dedupe_db.py**  
+  Manages DB deduplication logic—removes duplicate internships based on rules (usually run by the backend in the background for data hygiene).
+
+- **fix_database.py**
+  Cleans up CSV or DB data as a batch process, ensuring correct data types, removes noise, etc.
+
+- **requirements.txt**  
+  Contains required Python packages (Flask, SQLAlchemy, etc.) for environment setup.
+
+- **internship_portal.db / instance/internship_portal.db**  
+  The SQLite database file where all table data is stored.
+
+- **static/**  
+  Static assets:
+  - css/style.css: Custom UI styles.
+  - js/app.js: Client-side logic for UI interactivity, filter, AJAX, etc.
+
+- **templates/**  
+  Jinja2 HTML templates for Flask:
+  - *.html including dashboards, registration, admin views, student portals, notifications, settings, and more.
+
+- **uploads/**  
+  Where uploaded files (like student CVs) are saved.
+
+- **Other files**:  
+  - CSVs (applications.csv, internships.csv, student_logins.csv) are for backup/export/import.
+
+---
+
+### 2. Main Features & Functions (By User Role)
+
+#### Students
+- Register/login, edit profile with skills and upload CV.
+- Browse, search, filter internships (by skills, location, duration, etc.).
+- Apply for internships (as long as there are openings).
+- View notifications and dashboard with recommendations.
+- Download/upload documents (CV upload fully supported).
+
+#### Admins (for general management)
+- Login to protected admin portal (role separated from students).
+- View metrics for students, internships, and application statuses.
+- See recent applications/tables/statistics for oversight.
+
+#### Superadmins (typically company HR)
+- All admin abilities, plus:
+- Register companies and post new internships (via Company Internships page, not on register).
+- See and manage only the internships tied to their company.
+- Accept/reject applicants with an automated cap on acceptances (remaining pending applications are auto-rejected when openings are filled).
+- View company metrics, applications received, statuses, and involved students.
+
+---
+
+### 3. SQLite: Database Usage, Setup, Table Content Verification
+
+#### How SQLite is used
+- Uses SQLAlchemy ORM for interaction, mapped via:
+  - User (Student/Admin/Superadmin)
+  - Internship (with fields for company, title, skills (JSON), openings, etc.)
+  - Application (student to internship, with status and timestamps)
+  - Notification and Blog are present for support/records.
+
+#### How to Setup the Server
+1. Install requirements  
+   pip install -r requirements.txt
+2. Run the server
+   python app.py
+   By default, will create or update the sqlite DB.
+3. Check or initialize SQLite tables  
+   Flask/SQLAlchemy manages DB and tables automatically. To check/inspect:
+   python
+   >>> from app import db
+   >>> db.create_all()  # Ensures tables exist if not already made
+   >>> exit()
+4. View/Inspect Database from Terminal  
+   In your project directory:
+   sqlite3 internship_portal.db
+   .tables  -- shows list of tables
+   SELECT * FROM user;             -- view student/admin
+   SELECT * FROM internship;       -- view internships
+   SELECT * FROM application;      -- view applications
+   .headers on
+   .mode column
+   SELECT * FROM internship;
+
+   On Windows, you may need to install sqlite3 or use DB Browser for SQLite GUI.
+
+---
+
+### 4. Key Functions (Backend Logic)
+
+app.py:
+- student_login, admin_login: Auth routes for separate portals with correct credential checks.
+- student_dashboard, admin_dashboard: Main landing pages for each role (UI and summary generation).
+- company_register: For superadmins to post internships (route blocked for others).
+- internship_listings, browse_internships: Listing/browsing with all filter logic.
+- admin_applications: Superadmin-only application review, enforce applicant capping.
+- Decorators like login_required, admin_login_required, student_access_only, admin_access_only: Enforce portal and route protections.
+- File upload: Resumés are handled in registration/profile endpoints, files are saved to the uploads folder using werkzeug secure_filename.
+
+---
+
+### 5. Company Internship Management
+
+- Create internships at `/company/internships` (requires company/superadmin).
+- Internships are saved into SQL (and appended to CSV for export), making them visible to students on `/internships`.
+- Manage requests at `/company/internships/<id>`: view applicants and Accept/Reject.
+- When selected applicants reach `openings`, all remaining `pending` applications are auto-rejected.
+
+### 6. Upload Resume/CV Functionality
+
+- The upload is implemented in student registration and profile editing.
+- Files are stored at uploads/, name-controlled to avoid collisions and path traversal.
+- Accessible by the backend for viewing/approval by admins if required.
+
+Ensure upload still works:
+- Confirm: The backend function for file upload is still present (uses allowed_file, request.files['resume'], secure_filename).
+- No major app.py changes disabled or removed this logic.
+- The upload folder is present and writable.
+
+To test: Register or edit a profile as a student, upload any PDF/DOC file, and check that it appears in uploads/.
+
+---
+
+### 7. User Experience (Portal Routing)
+- You cannot cross from admin to student portal, or vice versa.
+- Buttons, forms, and menus dynamically reflect user state.
+- Students never see admin dashboards/metrics.
+- Admins never see student recommendations or personal dashboards.
+
+---
+
+### 8. Starting from Scratch (Quick Guide)
+1. pip install -r requirements.txt
+2. python app.py (Flask + SQLite auto-setup)
+3. Open browser at http://localhost:5000
+4. Register as a student or use /admin/login for admin/superadmin.
+5. Use SQL commands above to verify or manipulate DB as needed.
+
+---
+
+## Final Notes / FAQ
+
+- Is SQLite portable? Yes—just copy internship_portal.db between computers.
+- How to make new admin/superadmin? Insert a new user row in SQLite with is_admin or is_superadmin set.
+- Can you run this on cloud/VPS? Yes, but consider moving to PostgreSQL/MySQL for production.
+
+---
+
+## Notable Changes Oct 2025
+- Posting internships from `/company/register` is REMOVED; only possible from Company Internships (`/company/internships`).
+- `/company/register` now only allows login/register, and always redirects to dashboard after successful auth.
+- Route and UI logic now strictly enforce company-side management under `/company/dashboard` and `/company/internships`.
+
+### New/Updated Features (Nov 2025)
+- Dynamic skills across the app:
+  - Internship Listings (`/internships`) skill filter is populated from DB skills ∪ baseline, updates automatically when companies add new skills.
+  - Student registration (`/student/login` register tab) shows the same dynamic skills list.
+  - Company Internship creation (`/company/internships`) uses a revamped UI with a large skills checkbox panel and compact inputs.
+- Listings search UX:
+  - Search no longer reloads on every keystroke. It submits on button click or Enter key, with normalization handled server-side.
+- Seeding and defaults:
+  - Ensures companies `Demo Corp`, `Anna Corp`, `Ameya Corp` and students `Nayan`, `Sam` at startup; seeds default internships for Demo plus one for Anna and Ameya.
+- Exports enhanced for analytics:
+  - Admin export `company_internships.csv` now includes: company, title, date_posted, openings, pending, accepted, rejected, time_to_close_days.
+  - Admin export `students.csv` includes: name, email, applications_total, pending, accepted, rejected, num_skills.
+
+### Power BI Readiness
+- The export CSVs are structured for straightforward ingestion:
+  - `company_internships.csv`: Use `date_posted` as a date dimension; `openings`, `pending`, `accepted`, `rejected` as measures; `time_to_close_days` supports funnel/efficiency metrics. Recommended derived measures: fill rate = accepted/openings, rejection rate = rejected/(pending+accepted+rejected).
+  - `students.csv`: Student-level aggregations enable cohort analysis by application outcomes and skill counts. Consider joining with internship exports on application-level tables for deeper insights if needed.
+- Source CSVs in the app folder (`internships.csv`, `applications.csv`) retain canonical columns for archival; admin exports are preferred for dashboards.

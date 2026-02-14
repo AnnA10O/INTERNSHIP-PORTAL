@@ -1,0 +1,8 @@
+company,title,date_posted,openings,pending,accepted,rejected,total_applications,fill_rate,acceptance_rate,rejection_rate,pending_rate,is_closed,days_since_posted,days_open,time_to_close_days
+Demo Corp,Backend Developer Intern,2025-10-30T17:28:07.157696,2,0,0,0,0,0.0,0,0,0,0,0,0,
+Demo Corp,Frontend Developer Intern,2025-10-30T17:28:07.157963,3,0,0,0,0,0.0,0,0,0,0,0,0,
+Demo Corp,Data Analyst Intern,2025-10-30T17:28:07.158085,1,0,0,0,0,0.0,0,0,0,0,0,0,
+Demo Corp,Cloud Ops Intern,2025-10-30T17:28:07.158185,2,1,0,0,1,0.0,0.0,0.0,1.0,0,0,0,
+Anna Corp,QA Automation Intern,2025-10-30T18:02:10.937898,1,0,0,0,0,0.0,0,0,0,0,0,0,
+Ameya Corp,Support Engineer Intern,2025-10-30T18:02:10.970342,1,0,0,0,0,0.0,0,0,0,0,0,0,
+

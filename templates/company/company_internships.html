@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Internship Management - {{ company.name }}{% endblock %}
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mt-3 mb-4">
+        <h3 class="mb-0">Internship Management — {{ company.name }}</h3>
+        <a href="/company/dashboard" class="btn btn-outline-primary"><i class="bi bi-arrow-left"></i> Back to Dashboard</a>
+    </div>
+    <div class="card mb-4"><div class="card-body"><form method="post" action="/company/internships/create"><div class="row g-4"><div class="col-lg-7"><div class="row g-3"><div class="col-md-8"><label class="form-label">Title</label><input name="title" class="form-control" placeholder="e.g. Backend Intern" required></div><div class="col-md-4"><label class="form-label">Openings</label><input type="number" name="openings" min="1" value="1" class="form-control"></div><div class="col-md-6"><label class="form-label">Location</label><input name="location" class="form-control" placeholder="Remote/Onsite/Hybrid"></div><div class="col-md-6"><label class="form-label">Duration</label><input name="duration" class="form-control" placeholder="3 months"></div><div class="col-12 d-flex justify-content-end"><button class="btn btn-success"><i class="bi bi-plus-circle me-1"></i>Add</button></div></div></div><div class="col-lg-5"><label class="form-label">Select Required Skills</label><div class="card skills-panel"><div class="card-body p-3"><div class="row">{% for sk in predefined_skills %}<div class="col-6"><div class="form-check mb-2"><input class="form-check-input" type="checkbox" name="skills" value="{{ sk }}" id="c_sk_{{ loop.index }}"><label class="form-check-label" for="c_sk_{{ loop.index }}">{{ sk }}</label></div></div>{% endfor %}</div></div></div><div class="form-text form-text-muted mt-2">You can select multiple skills.</div></div></div></form></div></div>
+    <div class="card"><div class="card-body p-0"><div class="table-responsive"><table class="table table-hover mb-0"><thead class="table-light"><tr><th>Title</th><th>Openings</th><th>Date Posted</th><th class="text-end">Actions</th></tr></thead><tbody>{% for i in internships %}<tr><td>{{ i.title }}</td><td>{{ i.openings }}</td><td>{{ i.created_at.strftime('%Y-%m-%d') if i.created_at else '' }}</td><td class="text-end"><a href="/company/internships/{{ i.id }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-inboxes me-1"></i>Manage Requests</a></td></tr>{% else %}<tr><td colspan="4" class="text-center text-muted">No internships yet.</td></tr>{% endfor %}</tbody></table></div></div></div>
+</div>
+{% endblock %}
+
